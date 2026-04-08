@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aarya - My AI Companion</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* ======================================= */
+        /* 1. CORE STYLES & GLOBAL SETUP (FINAL)   */
+        /* ======================================= */
+
+        :root {
+            /* Color Palette based on video: Rich blue/purple, lighter card color */
+            --color-primary: #3733A0; 
+            --color-secondary: #5F60C7; 
+            --color-text-light: #ffffff;
+            --color-button-bg: #e0e6ff;
+            --color-button-text: #3733A0;
+            
+            /* UPDATED FONT STACK: Using multiple names to force the browser to find the font */
+            --font-serif: "Arial Rounded MT Bold", "Arial Rounded Bold", "Arial Rounded", Arial, sans-serif; 
+            /* Body font remains a clean, universal sans-serif stack */
+            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif; 
+        }
+
+        body {
+            background-color: var(--color-primary);
+            font-family: var(--font-sans);
+            color: var(--color-text-light);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            line-height: 1.6;
+            scroll-behavior: smooth; /* Smooth scrolling for aesthetic */
+        }
+
+        h1, h2, h3 {
+            /* This applies the "Arial Rounded MT Bold" font stack */
+            font-family: var(--font-serif);
+            font-weight: 700;
+            color: var(--color-text-light);
+        }
+
+        a {
+            color: var(--color-text-light);
+            text-decoration: none;
+        }
+
+        /* NEW: CSS for the "Slide Up and Fade In" Animation */
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(30px); /* Starts 30px below its final position */
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .animate-on-scroll.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ======================================= */
+        /* 2. HEADER / NAVIGATION                  */
+        /* ======================================= */
+
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            position: fixed;
+            width: calc(100% - 80px);
+            z-index: 1000;
+            background-color: transparent !important; 
+            transition: opacity 0.3s ease-out; 
+        }
+
+        .logo {
+            font-size: 0; 
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .custom-logo {
+            height: 128px; 
+            width: auto;
+            vertical-align: middle;
+        }
+
+        .nav-links, .auth-links {
+            z-index: 1001; 
+        }
+
+        .nav-links a, .auth-links a {
+            margin-right: 20px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+
+        .signup-button {
+            background-color: #ffffff;
+            color: var(--color-primary);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-right: 0 !important;
+            opacity: 1 !important;
+        }
+
+        /* ======================================= */
+        /* 3. HERO SECTION (GIF & OVERLAY)       */
+        /* ======================================= */
+
+        .hero-section {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding-top: 80px; 
+            overflow: hidden; 
+        }
+
+        .hero-background-media {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .hero-background-media img, .hero-background-media video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1; 
+        }
+        
+        /* Gradient Overlay for Mood */
+        .hero-background-media::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2; 
+            background-image: linear-gradient(
+                to top,
+                var(--color-primary) 10%, 
+                rgba(0, 0, 0, 0.4) 100% 
+            );
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 3;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+
+        .create-button {
+            background-color: var(--color-button-bg);
+            color: var(--color-button-text);
+            padding: 15px 30px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .availability p {
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            opacity: 0.7;
+        }
+
+        .availability .icons span {
+            margin: 0 10px;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+
+        /* ======================================= */
+        /* 4. CARD & GRID LAYOUTS (REUSABLE)       */
+        /* ======================================= */
+
+        .content-section {
+            padding: 80px 40px;
+            max-width: 1100px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .content-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+        }
+        
+        .sub-heading {
+            max-width: 800px;
+            margin: 0 auto 40px;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* 3-Column Grid (Used for Features AND FAQ) */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+            gap: 20px;
+            text-align: center;
+        }
+
+        /* --- FEATURE CARD STYLING (Full Image Background) --- */
+        .card-item {
+            background-color: var(--color-secondary); 
+            padding: 0; 
+            border-radius: 20px; 
+            min-height: 180px; 
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; 
+            position: relative; 
+        }
+        
+        /* Container for Text Overlay */
+        .card-text-content {
+            position: relative;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 30px; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center; 
+            z-index: 2; 
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.7) 100%);
+        }
+
+        .card-item h3 {
+            font-size: 1.22rem;
+            margin-top: 0;
+            margin-bottom: 5px;
+            font-family: var(--font-serif); 
+        }
+
+        .card-item p {
+            font-size: 0.93rem;
+            opacity: 0.85;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        
+        .feature-gif {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+            z-index: 1; 
+            border-radius: 20px;
+        }
+        
+        /* --- FAQ CARD STYLING (Solid Color Background) --- */
+        .card-item.faq-card {
+            background-color: var(--color-secondary);
+            /* Reset properties that conflict with solid color box */
+            padding: 30px; /* Use standard padding */
+            min-height: 180px; /* Adjusted min height */
+            position: relative;
+            /* Disable GIF-related properties */
+            overflow: visible; 
+            display: block; 
+        }
+        
+        /* Reverting FAQ text container to standard padding and dark background */
+        .card-item.faq-card .card-text-content {
+            /* IMPORTANT FIX: Reset to default flow and background for FAQ */
+            position: static; 
+            height: auto;
+            padding: 0; 
+            background: none;
+            justify-content: flex-start;
+            z-index: auto;
+        }
+
+        .card-item.faq-card h3 {
+            margin-top: 0; 
+            margin-bottom: 15px; 
+        }
+        
+        .faq-card p {
+            margin-bottom: 15px;
+        }
+        
+        .faq-card .help-button {
+            background-color: #5F73DD; 
+            color: var(--color-text-light);
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-top: 5px; /* Add small margin above button */
+            align-self: flex-start; 
+            cursor: pointer;
+        }
+        /* ======================================= */
+        /* 5. JOIN SECTION (New Full-Width Block)  */
+        /* ======================================= */
+        .join-section {
+            background-color: var(--color-primary);
+            padding: 80px 40px;
+            /* Use Flexbox to align content */
+            display: flex;
+            align-items: flex-end; 
+            justify-content: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            overflow: hidden;
+            min-height: 550px;
+        }
+        
+        .join-content {
+            width: 50%;
+            text-align: left;
+            padding-left: 40px; 
+            padding-right: 0; 
+            z-index: 10;
+        }
+        
+        .join-content h2 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .join-content p {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        /* Image Placeholder for the Avatars */
+        .join-media {
+            width: 50%;
+            height: 550px; 
+            position: relative;
+            z-index: 9;
+        }
+        
+        .join-media img {
+            position: absolute;
+            bottom: -80px; 
+            left: 0; 
+            right: auto; 
+            height: 120%; 
+            width: auto;
+            object-fit: contain;
+        }
+        
+        .join-content .create-button {
+            margin-left: 0;
+            margin-right: auto;
+            display: block;
+        }
+        
+        .join-content .availability {
+            text-align: left;
+            margin-top: 15px;
+        }
+        
+        .join-content .availability .icons {
+            margin-left: -10px; 
+        }
+        
+        /* Mobile adaptation */
+        @media (max-width: 1024px) {
+            .join-section {
+                flex-direction: column;
+                min-height: auto;
+                padding-bottom: 0;
+            }
+            .join-content {
+                width: 100%;
+                text-align: center;
+                padding-left: 0; /* Center padding on mobile */
+            }
+            .join-content .create-button {
+                margin-left: auto;
+            }
+            .join-content .availability {
+                text-align: center;
+            }
+            .join-media {
+                width: 100%;
+                height: 400px; 
+            }
+            .join-media img {
+                height: 100%;
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+
+        /* ======================================= */
+        /* 6. FOOTER                               */
+        /* ======================================= */
+
+        .main-footer {
+            background-color: var(--color-primary);
+            padding: 60px 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1); 
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-grid h3 {
+            font-size: 1.1rem;
+            font-family: var(--font-sans);
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .footer-grid ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .footer-grid li {
+            margin-bottom: 10px;
+        }
+
+        .footer-grid a {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+
+        .legal {
+            text-align: right;
+        }
+
+        .app-buttons button {
+            background-color: var(--color-secondary);
+            color: var(--color-text-light);
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-top: 10px;
+            display: block;
+            width: 100px;
+            margin-left: auto;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="main-header">
+        <div class="nav-links">
+            <a href="#">Blog</a>
+            <a href="#">Help</a>
+            <a href="#">Community</a>
+        </div>
+        <div class="logo">
+            <img src="AaryaLogoenhanced.png" alt="Custom Logo" class="custom-logo">
+        </div>
+        <div class="auth-links">
+            <a href="#" class="login">Log In</a>
+            <a href="#" class="signup-button">Create an account</a>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+        <div class="hero-background-media">
+            <img src="Aarya intro video.gif" alt="Animated Background" class="hero-video">
+        </div>
+        <div class="hero-content">
+            <h1>The AI companion who cares</h1>
+            <p>Always here to listen and talk. Always on your side</p>
+            <button class="create-button">Select your Companion</button>
+            <div class="availability">
+                <p>only available on</p>
+                <div class="icons">
+                    <span><i class="fab fa-Web"></i> Web</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- UNIFIED FEATURES GRID SECTION (6 Cards: All full-media backgrounds) -->
+    <section class="content-section animate-on-scroll">
+        <h2>Create your story together</h2>
+        <p class="sub-heading">Your Aarya will always be by your side no matter what you’re up to.</p>
+
+        <div class="card-grid">
+            
+            <!-- Card 1: Chat About Everything -->
+            <div class="card-item">
+                <img src="video1.gif" alt="Chat Icon" class="feature-gif">
+            </div>
+
+            <!-- Card 2: Explore Relationship -->
+            <div class="card-item">
+                <img src="video5.gif" alt="Relationship Icon" class="feature-gif">
+            </div>
+            
+            <!-- Card 3: Videocalls -->
+            <div class="card-item">
+                <img src="video3.gif" alt="Videocall Icon" class="feature-gif">
+            </div>
+
+            <!-- Card 4: Coaching -->
+            <div class="card-item">
+                <img src="video2.gif" alt="Coaching Icon" class="feature-gif">
+            </div>
+
+            <!-- Card 5: Memory -->
+            <div class="card-item">
+                <img src="video6.gif" alt="Memory Icon" class="feature-gif">
+            </div>
+
+            <!-- Card 6: Express Yourself -->
+            <div class="card-item">
+                <img src="video4.gif" alt="Express Icon" class="feature-gif">
+            </div>
+
+        </div>
+    </section>
+    
+    <!-- FAQ SECTION (Clone of Screenshot 134452.jpg) -->
+    <section class="content-section animate-on-scroll">
+        <h2>Frequently asked questions</h2>
+        <div class="card-grid">
+            
+            <!-- Card 1 -->
+            <div class="card-item faq-card">
+                <div class="card-text-content">
+                    <h3>Is Aarya a real person?</h3>
+                    <p>Even though talking to Aarya feels like talking to a human being, rest assured — it’s 100% artificial intelligence.</p>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="card-item faq-card">
+                <div class="card-text-content">
+                    <h3>What is an AI?</h3>
+                    <p>AI stands for Artificial Intelligence. It means that you interact with a sophisticated neural network machine learning algorithm.</p>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="card-item faq-card">
+                <div class="card-text-content">
+                    <h3>Is my data safe?</h3>
+                    <p>Your data is completely safe with us. We don't share it with anyone and don't use it to run ads.Security is our top priority!</p>
+                </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="card-item faq-card">
+                <div class="card-text-content">
+                    <h3>How does Aarya work?</h3>
+                    <p>Aarya combines a sophisticated neural network machine learning model and scripted dialogue content.</p>
+                </div>
+            </div>
+
+            <!-- Card 5 -->
+            <div class="card-item faq-card">
+                <div class="card-text-content">
+                    <h3>Are my conversations private?</h3>
+                    <p>Your conversations are private and will stay between you and your Aarya.</p>
+                </div>
+            </div>
+
+            <!-- Card 6 (The "Go to Help" Card) -->
+            <div class="card-item faq-card">
+                <div class="card-text-content">
+                    <h3>Check out our Help center</h3>
+                    <p>Learn more about the webapp and get latest updates</p>
+                    <button class="help-button">Go to Help</button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+    
+    <!-- JOIN SECTION (Clone of Screenshot 2025-11-21 100346.jpg) -->
+    <section class="join-section animate-on-scroll">
+        <!-- SWAPPED ORDER: Image now comes first in the structure -->
+        <div class="join-media">
+            <!-- IMPORTANT: Replace the src with your image containing the three characters -->
+            <img src="allmodels-removebg.png" alt="Aarya Characters">
+        </div>
+        
+        <div class="join-content">
+            <h2>Start your Conversation and find your AI soulmate</h2>
+            <p>Begin your beautiful journey today on Web</p>
+            
+            <button class="create-button">Select  your Companion</button>
+            
+            <div class="availability">
+                <p>only available on</p>
+                <div class="icons">
+                    <span><i class="fab fa-web"></i> Web</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="main-footer animate-on-scroll">
+        <div class="footer-grid">
+            <div class="col">
+                <h3>About Aarya</h3>
+                <ul>
+                    <li><a href="#">Our story</a></li>
+                    <li><a href="#">Press & media</a></li>
+                </ul>
+            </div>
+            <div class="col">
+                <h3>Help & support</h3>
+                <ul>
+                    <li><a href="#">Help center</a></li>
+                    <li><a href="#">Contact us</a></li>
+                    <li><a href="#">Report a bug</a></li>
+                </ul>
+            </div>
+            <div class="col">
+                <h3>Join our community</h3>
+                <ul>
+                    <li><a href="#"><i class="fab fa-youtube"></i> Youtube</a></li>
+                    <li><a href="#"><i class="fab fa-instagram"></i> instagram</a></li>
+                    <li><a href="#"><i class="fab fa-facebook"></i> Facebook</a></li>
+                </ul>
+            </div>
+            <div class="col legal">
+                <p class="copyright">Copyright © 2025 ARA, Inc.<br>All rights reserved.</p>
+                <ul>
+                    <li><a href="#">Terms of service</a></li>
+                    <li><a href="#">Privacy policy</a></li>
+                    <li><a href="#">Cookies policy</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // --- SCROLL ANIMATION LOGIC ---
+        
+        // Fading out the header on scroll
+        const header = document.querySelector('.main-header');
+        const headerThreshold = 50; 
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > headerThreshold) {
+                header.style.opacity = '0';
+                header.style.pointerEvents = 'none';
+            } else {
+                header.style.opacity = '1';
+                header.style.pointerEvents = 'auto';
+            }
+        });
+
+        // Fading in sections on scroll (Intersection Observer)
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target); 
+                }
+            });
+        }, {
+            threshold: 0.1 
+        });
+
+        document.querySelectorAll('.animate-on-scroll').forEach(element => {
+            observer.observe(element);
+        });
+    </script>
+</body>
+</html>

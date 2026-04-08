@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: aarya-ai-backend
+    env: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: ELEVENLABS_API_KEY
+        sync: false   # You will enter this manually on Render dashboard
+      - key: VOICE_ID
+        value: 21m00Tcm4TlvDq8ikWAM
+      - key: FRONTEND_URL
+        sync: false   # Enter your GitHub Pages URL here, e.g. https://YOUR-USERNAME.github.io

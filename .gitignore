@@ -1,0 +1,20 @@
+# Root gitignore
+node_modules/
+.env
+.env.local
+.env*.local
+dist/
+dist-ssr/
+temp/
+*.log
+.DS_Store
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
