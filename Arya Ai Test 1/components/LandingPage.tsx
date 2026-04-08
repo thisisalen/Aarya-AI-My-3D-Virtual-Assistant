@@ -2,16 +2,17 @@ import React, { useEffect, useRef, useState } from 'react';
 import './LandingPage.css';
 import FeedbackModal from '../src/components/FeedbackModal';
 
-// Assets from public/intro
-const logo = '/intro/header_logo.png';
-const heroVideo = '/intro/Aarya intro video.gif';
-const allModels = '/intro/allmodels-removebg.png';
-const video1 = '/intro/video1.gif';
-const video2 = '/intro/video2.gif';
-const video3 = '/intro/video3.gif';
-const video4 = '/intro/video4.gif';
-const video5 = '/intro/video5.gif';
-const video6 = '/intro/video6.gif';
+// Assets from public/intro — use BASE_URL for GitHub Pages compatibility
+const base = import.meta.env.BASE_URL;
+const logo = `${base}intro/header_logo.png`;
+const heroVideo = `${base}intro/Aarya intro video.gif`;
+const allModels = `${base}intro/allmodels-removebg.png`;
+const video1 = `${base}intro/video1.gif`;
+const video2 = `${base}intro/video2.gif`;
+const video3 = `${base}intro/video3.gif`;
+const video4 = `${base}intro/video4.gif`;
+const video5 = `${base}intro/video5.gif`;
+const video6 = `${base}intro/video6.gif`;
 
 import { ExternalLink, Instagram, Facebook, Youtube, Sparkles, X, Users, Bug } from 'lucide-react';
 
